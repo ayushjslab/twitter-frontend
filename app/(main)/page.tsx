@@ -8,10 +8,15 @@ import {
   RiCalendarEventLine, 
   RiMapPin2Line 
 } from "react-icons/ri";
-
+import Cookies from "js-cookie";
+import { useCurrentUser } from '@/hooks/user';
 const CreatePost = () => {
   const [text, setText] = useState('');
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
+  const {data} = useCurrentUser();
+
+  console.log(data)
 
   // Auto-resize textarea as user types
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -21,6 +26,8 @@ const CreatePost = () => {
       textAreaRef.current.style.height = `${textAreaRef.current.scrollHeight}px`;
     }
   };
+
+  console.log(Cookies.get("_twitter_token_"))
 
   const icons = [
     { icon: RiImage2Line, label: 'Image' },

@@ -7,11 +7,14 @@ import toast from 'react-hot-toast';
 import Cookies from "js-cookie";
 import { BsSearch, BsThreeDots } from 'react-icons/bs'
 import { FcGoogle } from "react-icons/fc";
+import { useCurrentUser } from '@/hooks/user';
+import { useQueryClient } from '@tanstack/react-query';
 
 const RightSection = () => {
     // Ideally this state should come from a global auth context, but for UI demo local state is fine.
-    const [user, setUser] = useState(false);
+    const { data, user } = useCurrentUser();
 
+    const queryClient = useQueryClient();
 
     const handleSigninWithGoogle = useCallback(async (cred: CredentialResponse) => {
         const googleToken = cred.credential
@@ -31,9 +34,11 @@ const RightSection = () => {
 
         toast.success("Verfied Success")
 
-        Cookies.set("_twitter_token_", googleToken, { expires: 1, sameSite: "Lax" });
-        setUser(true)
-    }, []);
+        Cookies.set("_twitter_token_", response.verifyGoogleToken, { expires: 1, sameSite: "Lax" });
+        await queryClient.invalidateQueries({queryKey: ["current-user"]})
+    }, [queryClient]);
+
+    console.log(data)
 
     return (
         <aside className="hidden lg:block w-[350px] ml-8 py-2 min-h-screen">
